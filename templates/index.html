@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Fitness Tracker - Your Personal Workout Companion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- ============================================================
+    LANDING PAGE - Shown to visitors who haven't logged in
+    ============================================================ -->
+    <div class="landing-container">
+        <div class="landing-hero">
+            <span class="hero-icon">🏋️</span>
+            <h1>Gym <span>Fitness</span> Tracker</h1>
+            <p>
+                Track your workouts, monitor progress, calculate BMI, and achieve your fitness goals.
+                Your personal fitness companion, built for beginners.
+            </p>
+            <div class="landing-buttons">
+                <a href="{{ url_for('signup') }}" class="btn btn-primary">Get Started Free</a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline">I Have an Account</a>
+            </div>
+        </div>
+
+        <!-- Feature Cards -->
+        <div class="landing-features">
+            <div class="feature-card">
+                <span class="feature-icon">📋</span>
+                <h3>Workout Tracking</h3>
+                <p>Log exercises, sets, reps, and calories with ease.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">📊</span>
+                <h3>Progress Charts</h3>
+                <p>Visualize your weight and calorie trends over time.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">⚖️</span>
+                <h3>BMI Calculator</h3>
+                <p>Calculate your BMI and get personalized fitness advice.</p>
+            </div>
+            <div class="feature-card">
+                <span class="feature-icon">🎯</span>
+                <h3>Fitness Goals</h3>
+                <p>Set goals for weight loss, muscle gain, or maintenance.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

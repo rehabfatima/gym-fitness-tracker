@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Gym Fitness Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body id="dashboard-page">
+    <!-- ============================================================
+    DASHBOARD - Main app page after login
+    ============================================================ -->
+
+    <div class="app-layout">
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="logo-icon">🏋️</span>
+                <h2>Gym <span>Tracker</span></h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}" class="active">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="{{ url_for('profile') }}">
+                    <span class="nav-icon">👤</span> Profile
+                </a>
+                <a href="#" onclick="openAddWorkoutModal(); return false;">
+                    <span class="nav-icon">➕</span> Add Workout
+                </a>
+                <a href="#" onclick="openProgressModal(); return false;">
+                    <span class="nav-icon">📈</span> Log Progress
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-avatar">U</div>
+                    <span class="user-name" id="sidebar-username">User</span>
+                </div>
+                <button class="btn btn-secondary btn-sm logout-btn" style="width:100%;">🚪 Logout</button>
+            </div>
+        </aside>
+
+        <!-- Sidebar overlay for mobile -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+                    <h1>Dashboard</h1>
+                </div>
+                <span class="date-display" id="current-date"></span>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card accent-green">
+                    <span class="stat-icon">🏋️</span>
+                    <div class="stat-value" id="stat-today-workouts">0</div>
+                    <div class="stat-label">Today's Workouts</div>
+                </div>
+                <div class="stat-card accent-orange">
+                    <span class="stat-icon">🔥</span>
+                    <div class="stat-value" id="stat-today-calories">0</div>
+                    <div class="stat-label">Calories Today</div>
+                </div>
+                <div class="stat-card accent-blue">
+                    <span class="stat-icon">📅</span>
+                    <div class="stat-value" id="stat-week-workouts">0</div>
+                    <div class="stat-label">This Week</div>
+                </div>
+                <div class="stat-card accent-green">
+                    <span class="stat-icon">💪</span>
+                    <div class="stat-value" id="stat-total-workouts">0</div>
+                    <div class="stat-label">Total Workouts</div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="dashboard-grid">
+                <!-- Weight Tracking Chart -->
+                <div class="dashboard-section">
+                    <h3>⚖️ Weight Tracking</h3>
+                    <div class="chart-container">
+                        <canvas id="weight-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Calories Chart -->
+                <div class="dashboard-section">
+                    <h3>🔥 Calories Burned</h3>
+                    <div class="chart-container">
+                        <canvas id="calories-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions & Workout List -->
+            <div class="dashboard-grid">
+                <!-- Quick Actions -->
+                <div class="dashboard-section">
+                    <h3>⚡ Quick Actions</h3>
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <button class="btn btn-primary" id="add-workout-btn">
+                            ➕ Add New Workout
+                        </button>
+                        <button class="btn btn-secondary" id="log-progress-btn">
+                            📈 Log Daily Progress
+                        </button>
+                        <a href="{{ url_for('profile') }}" class="btn btn-secondary">
+                            👤 Update Profile
+                        </a>
+                    </div>
+
+                    <!-- BMI Snapshot -->
+                    <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border-color);">
+                        <h3 style="font-size:15px;margin-bottom:12px;">⚖️ Your BMI</h3>
+                        <div style="display:flex;align-items:baseline;gap:8px;">
+                            <span style="font-size:36px;font-weight:700;" id="stat-bmi">--</span>
+                            <span style="color:var(--text-secondary);font-size:14px;" id="stat-bmi-category"></span>
+                        </div>
+                        <div style="margin-top:4px;font-size:13px;color:var(--text-muted);">
+                            Goal: <span id="stat-goal" style="color:var(--accent-primary);">Not set</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Workouts -->
+                <div class="dashboard-section">
+                    <h3>🏋️ Recent Workouts</h3>
+                    <div id="recent-workouts-list">
+                        <div class="empty-state">
+                            <span class="empty-icon">🏋️</span>
+                            <p>Loading workouts...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Workouts (with filter) -->
+            <div class="dashboard-section">
+                <div class="flex-between" style="margin-bottom:16px;">
+                    <h3 style="margin-bottom:0;">📋 All Workouts</h3>
+                    <input type="date" id="workout-date-filter" style="
+                        background:var(--bg-input);
+                        border:1px solid var(--border-color);
+                        color:var(--text-primary);
+                        padding:8px 12px;
+                        border-radius:var(--border-radius-sm);
+                        font-family:var(--font-family);
+                    ">
+                </div>
+                <div id="workout-list">
+                    <div class="empty-state">
+                        <span class="empty-icon">🏋️</span>
+                        <p>Loading workouts...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================================
+    ADD/EDIT WORKOUT MODAL
+    ============================================================ -->
+    <div class="modal-overlay" id="workout-modal">
+        <div class="modal">
+            <h3 id="workout-modal-title">Add Workout</h3>
+            <div id="workout-alert"></div>
+
+            <form id="workout-form">
+                <!-- Hidden field for workout ID (used when editing) -->
+                <input type="hidden" id="workout-id" value="">
+
+                <div class="form-group">
+                    <label for="exercise-name">Exercise Name</label>
+                    <input type="text" id="exercise-name" placeholder="e.g., Bench Press, Squats, Pushups" required list="exercise-suggestions">
+                    <datalist id="exercise-suggestions">
+                        <option value="Pushups">
+                        <option value="Squats">
+                        <option value="Bench Press">
+                        <option value="Deadlift">
+                        <option value="Pull-ups">
+                        <option value="Bicep Curls">
+                        <option value="Shoulder Press">
+                        <option value="Lunges">
+                        <option value="Plank">
+                        <option value="Running">
+                        <option value="Cycling">
+                        <option value="Jump Rope">
+                        <option value="Lat Pulldown">
+                        <option value="Leg Press">
+                    </datalist>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                    <div class="form-group">
+                        <label for="sets">Sets</label>
+                        <input type="number" id="sets" value="3" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reps">Reps</label>
+                        <input type="number" id="reps" value="10" min="1" required>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                    <div class="form-group">
+                        <label for="weight-used">Weight (kg)</label>
+                        <input type="number" id="weight-used" value="0" min="0" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label for="calories-burned">Calories Burned</label>
+                        <input type="number" id="calories-burned" value="0" min="0">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="workout-notes">Notes (optional)</label>
+                    <textarea id="workout-notes" placeholder="How did it feel? Any notes..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="workout-date">Date</label>
+                    <input type="date" id="workout-date" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-workout-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Workout</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    LOG PROGRESS MODAL
+    ============================================================ -->
+    <div class="modal-overlay" id="progress-modal">
+        <div class="modal">
+            <h3>📈 Log Daily Progress</h3>
+            <div id="progress-alert"></div>
+
+            <form id="progress-form">
+                <div class="form-group">
+                    <label for="progress-weight">Today's Weight (kg)</label>
+                    <input type="number" id="progress-weight" placeholder="Your weight in kg" min="0" step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label for="progress-calories">Calories Burned Today</label>
+                    <input type="number" id="progress-calories" value="0" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                        <input type="checkbox" id="progress-completed" style="width:18px;height:18px;cursor:pointer;">
+                        Workout Completed Today
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="progress-notes">Notes (optional)</label>
+                    <textarea id="progress-notes" placeholder="How was your day?"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="progress-date">Date</label>
+                    <input type="date" id="progress-date" required>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-progress-btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Progress</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast container for notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+    <!-- Set sidebar user info -->
+    <script>
+        // Display the logged-in user's name in the sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            // Fetch user profile to display name in sidebar
+            fetch('/api/profile')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.user) {
+                        const name = data.user.name;
+                        document.getElementById('sidebar-username').textContent = name;
+                        document.getElementById('sidebar-avatar').textContent = name.charAt(0).toUpperCase();
+                    }
+                })
+                .catch(() => {});
+        });
+    </script>
+</body>
+</html>

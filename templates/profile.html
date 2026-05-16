@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Gym Fitness Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- ============================================================
+    PROFILE PAGE - User profile, BMI calculator, settings
+    ============================================================ -->
+
+    <div class="app-layout">
+
+        <!-- ===== SIDEBAR ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="logo-icon">🏋️</span>
+                <h2>Gym <span>Tracker</span></h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard') }}">
+                    <span class="nav-icon">📊</span> Dashboard
+                </a>
+                <a href="{{ url_for('profile') }}" class="active">
+                    <span class="nav-icon">👤</span> Profile
+                </a>
+                <a href="{{ url_for('dashboard') }}">
+                    <span class="nav-icon">➕</span> Add Workout
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="sidebar-avatar">U</div>
+                    <span class="user-name" id="sidebar-username">User</span>
+                </div>
+                <button class="btn btn-secondary btn-sm logout-btn" style="width:100%;">🚪 Logout</button>
+            </div>
+        </aside>
+
+        <!-- Sidebar overlay for mobile -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+                    <h1>My Profile</h1>
+                </div>
+                <span class="date-display" id="current-date"></span>
+            </div>
+
+            <div class="profile-container">
+
+                <!-- ===== PROFILE INFORMATION ===== -->
+                <div class="profile-section">
+                    <h3>👤 Personal Information</h3>
+                    <div id="profile-alert"></div>
+
+                    <form id="profile-form">
+                        <div class="form-group">
+                            <label for="profile-name">Full Name</label>
+                            <input type="text" id="profile-name" placeholder="Your full name" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profile-email">Email</label>
+                            <input type="email" id="profile-email" disabled style="opacity:0.6;cursor:not-allowed;">
+                            <small style="color:var(--text-muted);font-size:12px;">Email cannot be changed.</small>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                            <div class="form-group">
+                                <label for="profile-age">Age</label>
+                                <input type="number" id="profile-age" placeholder="Your age" min="10" max="120">
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-height">Height (cm)</label>
+                                <input type="number" id="profile-height" placeholder="Height in cm" min="50" max="300" step="0.1">
+                            </div>
+                        </div>
+
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                            <div class="form-group">
+                                <label for="profile-weight">Weight (kg)</label>
+                                <input type="number" id="profile-weight" placeholder="Weight in kg" min="20" max="500" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label for="profile-goal">Fitness Goal</label>
+                                <select id="profile-goal">
+                                    <option value="">-- Select Goal --</option>
+                                    <option value="Weight Loss">Weight Loss</option>
+                                    <option value="Muscle Gain">Muscle Gain</option>
+                                    <option value="Maintain Fitness">Maintain Fitness</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" id="save-profile-btn">💾 Save Changes</button>
+                    </form>
+                </div>
+
+                <!-- ===== BMI CALCULATOR ===== -->
+                <div class="profile-section">
+                    <h3>⚖️ BMI Calculator</h3>
+                    <p style="color:var(--text-secondary);font-size:14px;margin-bottom:16px;">
+                        Your BMI is calculated automatically from your profile height and weight.
+                        You can also calculate manually below.
+                    </p>
+
+                    <div id="bmi-alert"></div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                        <div class="form-group">
+                            <label for="bmi-height">Height (cm)</label>
+                            <input type="number" id="bmi-height" placeholder="Height in cm" min="50" max="300" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="bmi-weight">Weight (kg)</label>
+                            <input type="number" id="bmi-weight" placeholder="Weight in kg" min="20" max="500" step="0.1">
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="calculate-bmi-btn" style="width:auto;">🔍 Calculate BMI</button>
+
+                    <!-- BMI Result Display -->
+                    <div class="bmi-result" id="bmi-result">
+                        <div class="bmi-value" id="bmi-value">--</div>
+                        <div class="bmi-category" id="bmi-category"></div>
+                        <div class="bmi-advice" id="bmi-advice"></div>
+
+                        <!-- BMI Scale Visualization -->
+                        <div class="bmi-scale">
+                            <div class="scale-segment scale-underweight"></div>
+                            <div class="scale-segment scale-normal"></div>
+                            <div class="scale-segment scale-overweight"></div>
+                            <div class="scale-segment scale-obese"></div>
+                        </div>
+                        <div class="bmi-scale-labels">
+                            <span>Underweight (<18.5)</span>
+                            <span>Normal (18.5-24.9)</span>
+                            <span>Overweight (25-29.9)</span>
+                            <span>Obese (30+)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== ACCOUNT INFO ===== -->
+                <div class="profile-section">
+                    <h3>ℹ️ Account Information</h3>
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <div class="flex-between">
+                            <span style="color:var(--text-secondary);">Member Since</span>
+                            <span id="account-created">--</span>
+                        </div>
+                        <div class="flex-between">
+                            <span style="color:var(--text-secondary);">Email</span>
+                            <span id="account-email">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script>
+        /**
+         * Profile Page Logic
+         * Loads user data, handles profile updates, and BMI calculation.
+         */
+
+        // ============================================================
+        // LOAD PROFILE DATA
+        // ============================================================
+
+        async function loadProfile() {
+            const result = await API.get('/api/profile');
+
+            if (!result.success) {
+                showToast('Failed to load profile.', 'error');
+                return;
+            }
+
+            const user = result.user;
+
+            // Populate form fields
+            document.getElementById('profile-name').value = user.name || '';
+            document.getElementById('profile-email').value = user.email || '';
+            document.getElementById('profile-age').value = user.age || '';
+            document.getElementById('profile-height').value = user.height || '';
+            document.getElementById('profile-weight').value = user.weight || '';
+            document.getElementById('profile-goal').value = user.fitness_goal || '';
+
+            // Pre-fill BMI calculator with profile data
+            if (user.height) {
+                document.getElementById('bmi-height').value = user.height;
+            }
+            if (user.weight) {
+                document.getElementById('bmi-weight').value = user.weight;
+            }
+
+            // Update sidebar
+            document.getElementById('sidebar-username').textContent = user.name;
+            document.getElementById('sidebar-avatar').textContent = user.name.charAt(0).toUpperCase();
+
+            // Update account info
+            document.getElementById('account-email').textContent = user.email;
+            if (user.created_at) {
+                const createdDate = new Date(user.created_at);
+                document.getElementById('account-created').textContent =
+                    createdDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+            }
+
+            // Auto-calculate BMI if height and weight are available
+            if (user.height && user.weight) {
+                calculateBMIFromProfile(user.height, user.weight);
+            }
+        }
+
+        // ============================================================
+        // HANDLE PROFILE UPDATE
+        // ============================================================
+
+        async function handleProfileUpdate(event) {
+            event.preventDefault();
+
+            const alertContainer = document.getElementById('profile-alert');
+            const saveBtn = document.getElementById('save-profile-btn');
+
+            const profileData = {
+                name: document.getElementById('profile-name').value.trim(),
+                age: parseInt(document.getElementById('profile-age').value) || null,
+                height: parseFloat(document.getElementById('profile-height').value) || null,
+                weight: parseFloat(document.getElementById('profile-weight').value) || null,
+                fitness_goal: document.getElementById('profile-goal').value,
+            };
+
+            // Show loading
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<span class="spinner"></span> Saving...';
+
+            const result = await API.put('/api/profile', profileData);
+
+            if (result.success) {
+                showAlert(alertContainer, result.message, 'success');
+                showToast(result.message, 'success');
+
+                // Update sidebar name
+                document.getElementById('sidebar-username').textContent = profileData.name;
+                document.getElementById('sidebar-avatar').textContent = profileData.name.charAt(0).toUpperCase();
+
+                // Recalculate BMI if height and weight changed
+                if (profileData.height && profileData.weight) {
+                    calculateBMIFromProfile(profileData.height, profileData.weight);
+                }
+            } else {
+                showAlert(alertContainer, result.errors.join('<br>'), 'error');
+            }
+
+            // Reset button
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '💾 Save Changes';
+        }
+
+        // ============================================================
+        // BMI CALCULATION
+        // ============================================================
+
+        /**
+         * Calculate BMI from profile data and display result.
+         */
+        function calculateBMIFromProfile(height, weight) {
+            const heightM = height / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+            const category = getBMICategory(parseFloat(bmi));
+
+            displayBMIResult(bmi, category.category, category.color, category.advice);
+        }
+
+        /**
+         * Calculate BMI via API call.
+         */
+        async function calculateBMI() {
+            const alertContainer = document.getElementById('bmi-alert');
+            const height = parseFloat(document.getElementById('bmi-height').value);
+            const weight = parseFloat(document.getElementById('bmi-weight').value);
+
+            if (!height || !weight) {
+                showAlert(alertContainer, 'Please enter both height and weight.', 'error');
+                return;
+            }
+
+            const result = await API.post('/api/bmi', { height, weight });
+
+            if (result.success) {
+                displayBMIResult(result.bmi, result.category, result.color, result.advice);
+                showAlert(alertContainer, '', 'success'); // Clear any error
+            } else {
+                showAlert(alertContainer, result.errors.join('<br>'), 'error');
+            }
+        }
+
+        /**
+         * Get BMI category details locally (for profile auto-calculation).
+         */
+        function getBMICategory(bmi) {
+            if (bmi < 18.5) {
+                return {
+                    category: 'Underweight',
+                    color: '#3498db',
+                    advice: 'Consider increasing your calorie intake with nutrient-rich foods.'
+                };
+            } else if (bmi < 25) {
+                return {
+                    category: 'Normal',
+                    color: '#2ecc71',
+                    advice: 'Great job! Maintain your current lifestyle and exercise routine.'
+                };
+            } else if (bmi < 30) {
+                return {
+                    category: 'Overweight',
+                    color: '#f39c12',
+                    advice: 'Focus on a balanced diet and regular cardio exercises.'
+                };
+            } else {
+                return {
+                    category: 'Obese',
+                    color: '#e74c3c',
+                    advice: 'Consult a healthcare professional for a personalized fitness plan.'
+                };
+            }
+        }
+
+        /**
+         * Display BMI result in the UI.
+         */
+        function displayBMIResult(bmi, category, color, advice) {
+            const resultDiv = document.getElementById('bmi-result');
+            document.getElementById('bmi-value').textContent = bmi;
+            document.getElementById('bmi-value').style.color = color;
+            document.getElementById('bmi-category').textContent = category;
+            document.getElementById('bmi-category').style.color = color;
+            document.getElementById('bmi-advice').textContent = advice;
+            resultDiv.classList.add('show');
+        }
+
+        // ============================================================
+        // INITIALIZATION
+        // ============================================================
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Load profile data
+            loadProfile();
+
+            // Attach profile form handler
+            const profileForm = document.getElementById('profile-form');
+            if (profileForm) {
+                profileForm.addEventListener('submit', handleProfileUpdate);
+            }
+
+            // Attach BMI calculator button
+            const bmiBtn = document.getElementById('calculate-bmi-btn');
+            if (bmiBtn) {
+                bmiBtn.addEventListener('click', calculateBMI);
+            }
+        });
+    </script>
+</body>
+</html>
